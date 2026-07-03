@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<template id="__bundler_thumbnail" data-bg-color="#0F172B">
+  <svg viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+    <rect width="1200" height="800" fill="#0F172B"/>
+    <g>
+      <rect x="360" y="180" width="120" height="120" rx="24" fill="#6366F1"/>
+      <rect x="540" y="180" width="120" height="120" rx="24" fill="#0EA5E9"/>
+      <text x="600" y="270" font-family="Inter,sans-serif" font-size="150" font-weight="800" fill="#fff" text-anchor="middle">P</text>
+      <rect x="300" y="380" width="600" height="46" rx="10" fill="#334155"/>
+      <rect x="300" y="452" width="600" height="46" rx="10" fill="#1E293B"/>
+      <rect x="300" y="524" width="600" height="46" rx="10" fill="#334155"/>
+      <circle cx="345" cy="403" r="10" fill="#0D9488"/>
+      <circle cx="345" cy="475" r="10" fill="#4F46E5"/>
+      <circle cx="345" cy="547" r="10" fill="#16A34A"/>
+    </g>
+  </svg>
+</template>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600&display=swap" rel="stylesheet">
+<script src="roles-data.js"></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;background:#FBFCFD;color:#0F172B;-webkit-font-smoothing:antialiased}
+.mono{font-family:'JetBrains Mono',monospace}
+::-webkit-scrollbar{height:10px;width:10px}
+::-webkit-scrollbar-thumb{background:#CBD5E1;border-radius:8px;border:2px solid #FBFCFD}
+.vp{background:#F4F7FA}
+.nd{transition:box-shadow .15s,transform .15s}
+.nd:hover{box-shadow:0 8px 24px rgba(15,23,43,.14);transform:translateY(-1px)}
+</style>
+</helmet>
+<div style="display:flex;flex-direction:column;height:100vh;width:100%;overflow:hidden">
+
+  <header style="flex-shrink:0;padding:11px 20px;background:#fff;border-bottom:1px solid #E2E8F0;display:flex;align-items:center;gap:14px;z-index:20;flex-wrap:wrap">
+    <div style="display:flex;align-items:center;gap:11px">
+      <div style="width:30px;height:30px;border-radius:8px;background:linear-gradient(135deg,#6366F1,#0EA5E9);display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:13px">P</div>
+      <div>
+        <div style="font-size:15px;font-weight:700;color:#0F172B;line-height:1.2">PYMSMED · Mapa operativo por roles</div>
+        <div style="font-size:10.5px;color:#64748B">Qué hace cada rol en su operación diaria y cómo interactúan</div>
+      </div>
+    </div>
+    <div style="margin-left:14px;display:flex;align-items:center;gap:13px;flex-wrap:wrap">
+      <sc-for list="{{ legend }}" as="l" hint-placeholder-count="4"><span style="display:inline-flex;align-items:center;gap:6px;font-size:11px;color:#475569;font-weight:500"><span style="{{ l.mk }}"></span>{{ l.t }}</span></sc-for>
+    </div>
+    <div style="margin-left:auto;display:flex;align-items:center;gap:6px">
+      <button onClick="{{ zoomOut }}" style="cursor:pointer;width:32px;height:32px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;color:#334155;font-size:18px">−</button>
+      <button onClick="{{ zoomReset }}" style="cursor:pointer;height:32px;padding:0 12px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;color:#334155;font-size:11px;font-weight:600">Ajustar</button>
+      <button onClick="{{ zoomIn }}" style="cursor:pointer;width:32px;height:32px;border-radius:8px;border:1px solid #E2E8F0;background:#fff;color:#334155;font-size:18px">+</button>
+    </div>
+  </header>
+
+  <div style="flex:1;position:relative;overflow:hidden">
+    <div ref="{{ setVp }}" class="vp" style="position:absolute;inset:0;overflow:hidden;cursor:grab">
+      <div ref="{{ setWorld }}" data-bg="1" style="position:absolute;top:0;left:0;width:{{ canvasW }}px;height:{{ canvasH }}px;transform-origin:0 0">
+
+        <!-- lane bands -->
+        <sc-for list="{{ bands }}" as="b" hint-placeholder-count="7"><div style="{{ b.bandStyle }}"></div></sc-for>
+        <!-- stage headers -->
+        <sc-for list="{{ stageCols }}" as="s" hint-placeholder-count="9"><div style="{{ s.style }}">{{ s.name }}</div></sc-for>
+        <!-- lane label cards -->
+        <sc-for list="{{ bands }}" as="b" hint-placeholder-count="7">
+          <div style="{{ b.labelStyle }}">
+            <div style="width:30px;height:30px;border-radius:8px;background:{{ b.color }};display:flex;align-items:center;justify-content:center;color:#fff;font-size:13px;font-weight:800;flex-shrink:0">{{ b.initial }}</div>
+            <div style="min-width:0"><div style="font-size:12.5px;font-weight:700;color:#0F172B;line-height:1.2">{{ b.name }}</div><div style="font-size:9.5px;color:#64748B;line-height:1.3;margin-top:2px">{{ b.desc }}</div></div>
+          </div>
+        </sc-for>
+
+        <svg width="{{ canvasW }}" height="{{ canvasH }}" style="position:absolute;top:0;left:0;pointer-events:none;overflow:visible">
+          <defs>
+            <marker id="mSeq" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#475569"></path></marker>
+            <marker id="mHand" markerWidth="10" markerHeight="10" refX="7.5" refY="3" orient="auto"><path d="M0,0 L7.5,3 L0,6 Z" fill="#0F172B"></path></marker>
+            <marker id="mAuto" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#A78BFA"></path></marker>
+            <marker id="mAlt" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto"><path d="M0,0 L7,3 L0,6 Z" fill="#EF4444"></path></marker>
+          </defs>
+          <sc-for list="{{ edges }}" as="e" hint-placeholder-count="24"><path d="{{ e.d }}" fill="none" stroke="{{ e.stroke }}" stroke-width="{{ e.sw }}" stroke-dasharray="{{ e.dash }}" marker-end="url(#{{ e.marker }})"></path></sc-for>
+        </svg>
+        <sc-for list="{{ edges }}" as="e" hint-placeholder-count="24"><sc-if value="{{ e.hasLabel }}" hint-placeholder-val="{{ false }}"><div style="{{ e.labelStyle }}">{{ e.label }}</div></sc-if></sc-for>
+
+        <!-- nodes -->
+        <sc-for list="{{ nodes }}" as="nd" hint-placeholder-count="24">
+          <div style="{{ nd.wrapStyle }}">
+            <div style="{{ nd.barStyle }}"></div>
+            <button onClick="{{ nd.open }}" class="nd" style="{{ nd.cardStyle }}">
+              <div style="display:flex;align-items:center;gap:7px">
+                <span style="{{ nd.badgeStyle }}">{{ nd.order }}</span>
+                <span style="font-size:9px;font-weight:700;color:{{ nd.color }};letter-spacing:.3px">{{ nd.roleName }}</span>
+                <sc-if value="{{ nd.hasTag }}" hint-placeholder-val="{{ false }}"><span style="{{ nd.tagStyle }}">{{ nd.tagText }}</span></sc-if>
+              </div>
+              <div style="font-size:12px;font-weight:600;color:#1E293B;line-height:1.3;margin-top:7px;text-align:left">{{ nd.title }}</div>
+            </button>
+          </div>
+        </sc-for>
+
+      </div>
+    </div>
+
+    <!-- INSPECTOR -->
+    <sc-if value="{{ selOpen }}" hint-placeholder-val="{{ false }}">
+      <aside style="position:absolute;top:0;right:0;bottom:0;width:412px;background:#fff;border-left:1px solid #E2E8F0;box-shadow:-10px 0 30px rgba(15,23,43,.09);display:flex;flex-direction:column;z-index:30">
+        <div style="{{ selected.headStyle }}">
+          <div style="display:flex;align-items:flex-start;gap:12px">
+            <div style="flex:1;min-width:0">
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:7px"><span style="{{ selected.pillStyle }}">{{ selected.roleName }}</span><span style="font-size:10.5px;font-weight:600;color:#64748B">{{ selected.stage }}</span></div>
+              <div style="font-size:17px;font-weight:700;color:#0F172B;line-height:1.3">{{ selected.title }}</div>
+            </div>
+            <button onClick="{{ closeInspector }}" style="cursor:pointer;background:#F1F5F9;border:none;width:30px;height:30px;border-radius:8px;color:#475569;font-size:16px;flex-shrink:0">×</button>
+          </div>
+        </div>
+        <div style="flex:1;overflow-y:auto;padding:18px 20px 34px">
+          <p style="font-size:13px;color:#334155;line-height:1.55;margin-bottom:18px">{{ selected.obj }}</p>
+          <sc-for list="{{ selected.sections }}" as="s" hint-placeholder-count="4">
+            <div style="margin-bottom:18px">
+              <div style="font-size:10.5px;font-weight:700;color:#64748B;letter-spacing:.5px;margin-bottom:9px">{{ s.label }}</div>
+              <sc-if value="{{ s.isBullet }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:7px"><sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="2"><div style="font-size:12px;color:#334155;line-height:1.45;padding-left:15px;position:relative"><span style="position:absolute;left:0;top:6px;width:6px;height:6px;border-radius:2px;background:{{ s.dot }}"></span>{{ r.t }}</div></sc-for></div></sc-if>
+              <sc-if value="{{ s.isDec }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:7px"><sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="1"><div style="font-size:12px;color:#92400E;line-height:1.45;background:#FFFBEB;border:1px solid #FDE68A;border-radius:8px;padding:9px 11px 9px 24px;position:relative"><span style="position:absolute;left:10px;top:11px;font-size:11px;color:#B45309">◇</span>{{ r.t }}</div></sc-for></div></sc-if>
+              <sc-if value="{{ s.isChip }}" hint-placeholder-val="{{ false }}"><div style="display:flex;gap:6px;flex-wrap:wrap"><sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="2"><span style="font-size:10.5px;font-weight:600;color:#0369A1;background:#F0F9FF;border:1px solid #BAE6FD;padding:4px 10px;border-radius:6px">▭ {{ r.t }}</span></sc-for></div></sc-if>
+              <sc-if value="{{ s.isState }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:6px"><sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="2"><div style="font-size:11.5px;font-weight:500;color:#334155;background:#F8FAFC;border:1px solid #E2E8F0;border-radius:7px;padding:6px 11px">{{ r.t }}</div></sc-for></div></sc-if>
+              <sc-if value="{{ s.isInter }}" hint-placeholder-val="{{ false }}"><div style="display:flex;flex-direction:column;gap:7px"><sc-for list="{{ s.rows }}" as="r" hint-placeholder-count="1"><div style="font-size:12px;color:#334155;line-height:1.45;padding-left:17px;position:relative"><span style="position:absolute;left:0;top:2px;color:#0F172B;font-weight:700">⇄</span>{{ r.t }}</div></sc-for></div></sc-if>
+            </div>
+          </sc-for>
+        </div>
+      </aside>
+    </sc-if>
+
+    <sc-if value="{{ loading }}" hint-placeholder-val="{{ false }}"><div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#94A3B8;font-size:13px">Cargando mapa operativo…</div></sc-if>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:1440,&quot;height&quot;:860}}">
+class Component extends DCLogic {
+  state = { selId:null };
+
+  componentDidMount(){
+    this._vx=20; this._vy=14; this._vz=0.62; this._apply();
+    if(!window.ROLES_DATA){ this._poll=setInterval(()=>{ if(window.ROLES_DATA){ clearInterval(this._poll); this.forceUpdate(); } }, 120); }
+    const vp=this._vp; if(!vp) return;
+    const isBg = t => t && t.getAttribute && t.getAttribute('data-bg')==='1';
+    vp.addEventListener('pointerdown', e => { if(!isBg(e.target)) return; this._drag={x:e.clientX,y:e.clientY,vx:this._vx,vy:this._vy}; vp.style.cursor='grabbing'; });
+    vp.addEventListener('pointermove', e => { if(!this._drag) return; this._vx=this._drag.vx+(e.clientX-this._drag.x); this._vy=this._drag.vy+(e.clientY-this._drag.y); this._apply(); });
+    const end=()=>{ this._drag=null; vp.style.cursor='grab'; };
+    vp.addEventListener('pointerup', end); vp.addEventListener('pointerleave', end);
+    vp.addEventListener('wheel', e => { e.preventDefault(); const r=vp.getBoundingClientRect(), mx=e.clientX-r.left, my=e.clientY-r.top; const nz=Math.max(0.28,Math.min(1.7,this._vz*(1-e.deltaY*0.0016))); const wx=(mx-this._vx)/this._vz, wy=(my-this._vy)/this._vz; this._vz=nz; this._vx=mx-wx*nz; this._vy=my-wy*nz; this._apply(); }, {passive:false});
+  }
+  _apply(){ if(this._world) this._world.style.transform=`translate(${this._vx}px,${this._vy}px) scale(${this._vz})`; }
+  _zoomAt(f){ const vp=this._vp; if(!vp) return; const r=vp.getBoundingClientRect(), mx=r.width/2, my=r.height/2; const nz=Math.max(0.28,Math.min(1.7,this._vz*f)); const wx=(mx-this._vx)/this._vz, wy=(my-this._vy)/this._vz; this._vz=nz; this._vx=mx-wx*nz; this._vy=my-wy*nz; this._apply(); }
+  select(id){ this.setState({ selId:id }); }
+  closeInspector(){ this.setState({ selId:null }); }
+
+  // ortho router that leaves the source sideways and enters target sideways (keeps lines out of boxes)
+  _route(F, T){
+    const fr=F.x+F.w, fl=F.x, tr=T.x+T.w, tl=T.x, fcy=F.y+F.h/2, tcy=T.y+T.h/2;
+    if(tl >= fr - 4){ // target to the right
+      const sx=fr, ex=tl, mx=(sx+ex)/2;
+      const d = Math.abs(fcy-tcy)<3 ? `M ${sx} ${fcy} L ${ex-2} ${tcy}` : `M ${sx} ${fcy} H ${mx} V ${tcy} H ${ex-2}`;
+      return { d, lx:mx, ly:(fcy+tcy)/2 };
+    }
+    if(tr <= fl + 4){ // target to the left
+      const sx=fl, ex=tr, mx=(sx+ex)/2;
+      const d = Math.abs(fcy-tcy)<3 ? `M ${sx} ${fcy} L ${ex+2} ${tcy}` : `M ${sx} ${fcy} H ${mx} V ${tcy} H ${ex+2}`;
+      return { d, lx:mx, ly:(fcy+tcy)/2 };
+    }
+    // vertically stacked (same columns) — go out the bottom/top
+    if(tcy > fcy){ const sx=F.x+F.w/2, sy=F.y+F.h, ex=T.x+T.w/2, ey=T.y, my=(sy+ey)/2; const d = Math.abs(sx-ex)<3?`M ${sx} ${sy} L ${ex} ${ey-2}`:`M ${sx} ${sy} V ${my} H ${ex} V ${ey-2}`; return { d, lx:(sx+ex)/2, ly:my }; }
+    const sx=F.x+F.w/2, sy=F.y, ex=T.x+T.w/2, ey=T.y+T.h, my=(sy+ey)/2; const d = Math.abs(sx-ex)<3?`M ${sx} ${sy} L ${ex} ${ey+2}`:`M ${sx} ${sy} V ${my} H ${ex} V ${ey+2}`; return { d, lx:(sx+ex)/2, ly:my };
+  }
+
+  build(){
+    const D = window.ROLES_DATA;
+    const LABELW=196, COL0=LABELW+30, COLW=248, NODEW=200, NODEH=88, ROWH=118, PADY=26, TOP=104;
+
+    // lane rows count
+    const laneRows = {}; D.lanes.forEach(l=>laneRows[l.id]=1);
+    D.nodes.forEach(n => { laneRows[n.lane]=Math.max(laneRows[n.lane],(n.sub||0)+1); });
+
+    // lane tops
+    const laneTop={}, laneH={}; let y=TOP;
+    D.lanes.forEach(l => { const h = laneRows[l.id]*ROWH + PADY*2; laneTop[l.id]=y; laneH[l.id]=h; y+=h; });
+    const canvasH = y + 30;
+
+    const maxCol = D.nodes.reduce((m,n)=>Math.max(m,n.col),0);
+    const canvasW = COL0 + maxCol*COLW + NODEW + 46;
+
+    // positions
+    const pos={};
+    D.nodes.forEach(n => { pos[n.id] = { x: COL0 + n.col*COLW, y: laneTop[n.lane]+PADY+(n.sub||0)*ROWH, w:NODEW, h:NODEH }; });
+
+    const laneColor = {}; const laneName = {}; D.lanes.forEach(l=>{laneColor[l.id]=l.color;laneName[l.id]=l.name;});
+
+    // bands + labels
+    const bands = D.lanes.map((l,i) => ({
+      color:l.color, name:l.name, desc:l.desc, initial:l.name.charAt(0),
+      bandStyle:`position:absolute;left:0;top:${laneTop[l.id]}px;width:${canvasW}px;height:${laneH[l.id]}px;background:${i%2?'#EEF2F7':'#F4F7FA'};border-top:1px solid #E2E8F0;border-bottom:1px solid #E2E8F0`,
+      labelStyle:`position:absolute;left:14px;top:${laneTop[l.id]+laneH[l.id]/2-30}px;width:${LABELW-24}px;min-height:60px;display:flex;align-items:center;gap:10px;background:#fff;border:1px solid #E2E8F0;border-left:4px solid ${l.color};border-radius:11px;padding:11px 12px;box-shadow:0 1px 3px rgba(15,23,43,.05)`
+    }));
+
+    // stage headers (only cols that exist)
+    const usedCols = {}; D.nodes.forEach(n=>usedCols[n.col]=true);
+    const stageCols = D.stages.map((name,c) => usedCols[c] ? ({ name, style:`position:absolute;left:${COL0 + c*COLW}px;top:56px;width:${NODEW}px;text-align:center;font-size:10.5px;font-weight:700;letter-spacing:.4px;color:#64748B;text-transform:uppercase` }) : null).filter(Boolean);
+
+    // edges
+    const eStyle = { seq:{s:'#475569',w:'2',dash:'0',mk:'mSeq'}, hand:{s:'#0F172B',w:'2.4',dash:'0',mk:'mHand'}, auto:{s:'#A78BFA',w:'1.8',dash:'5 4',mk:'mAuto'}, alt:{s:'#EF4444',w:'1.8',dash:'6 4',mk:'mAlt'} };
+    const edges = D.edges.map(e => {
+      const F=pos[e.f], T=pos[e.t]; if(!F||!T) return null;
+      const g=this._route(F,T); const st=eStyle[e.type]||eStyle.seq;
+      return { d:g.d, stroke:st.s, sw:st.w, dash:st.dash, marker:st.mk, hasLabel:!!e.l, label:e.l||'',
+        labelStyle:`position:absolute;left:${g.lx}px;top:${g.ly}px;transform:translate(-50%,-50%);white-space:nowrap;font-size:9.5px;font-weight:600;color:#475569;background:#fff;border:1px solid #E2E8F0;border-radius:20px;padding:2px 8px;box-shadow:0 1px 2px rgba(15,23,43,.06);pointer-events:none` };
+    }).filter(Boolean);
+
+    // node view models with per-lane order number
+    const orderCount={};
+    const sorted=[...D.nodes].sort((a,b)=> a.col-b.col || (a.sub||0)-(b.sub||0));
+    const orderMap={}; sorted.forEach(n=>{ orderCount[n.lane]=(orderCount[n.lane]||0)+1; orderMap[n.id]=orderCount[n.lane]; });
+    const tagMap = { DEC:{t:'◇ decisión',c:'#A16207',bg:'#FEF9C3',bd:'#FDE68A'}, AUTO:{t:'⚙ automático',c:'#6D28D9',bg:'#F5F3FF',bd:'#DDD6FE'} };
+    const nodes = D.nodes.map(n => {
+      const p=pos[n.id]; const col=laneColor[n.lane]; const tg=n.tag?tagMap[n.tag]:null;
+      const isDec=n.tag==='DEC';
+      return {
+        order:orderMap[n.id], roleName:laneName[n.lane].toUpperCase(), color:col, title:n.title,
+        hasTag:!!tg, tagText:tg?tg.t:'',
+        wrapStyle:`position:absolute;left:${p.x}px;top:${p.y}px;width:${p.w}px`,
+        barStyle:`height:5px;width:${p.w-16}px;margin:0 8px;border-radius:4px;background:${col}`,
+        cardStyle:`width:100%;cursor:pointer;background:${isDec?'#FFFDF5':'#fff'};border:1.5px solid ${isDec?'#FDE68A':'#E4EAF0'};border-radius:13px;padding:10px 12px 12px;box-shadow:0 1px 3px rgba(15,23,43,.06);display:block;margin-top:5px`,
+        badgeStyle:`width:20px;height:20px;border-radius:6px;background:${col};color:#fff;font-size:10px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0`,
+        tagStyle:tg?`margin-left:auto;font-size:8.5px;font-weight:700;color:${tg.c};background:${tg.bg};border:1px solid ${tg.bd};padding:2px 6px;border-radius:5px`:'',
+        open:()=>this.select(n.id)
+      };
+    });
+
+    return { bands, stageCols, nodes, edges, canvasW, canvasH, laneColor, laneName };
+  }
+
+  renderVals(){
+    if(!window.ROLES_DATA){ return { loading:true, bands:[], stageCols:[], nodes:[], edges:[], legend:[], canvasW:1000, canvasH:600, selOpen:false, setVp:(el)=>{this._vp=el;}, setWorld:(el)=>{this._world=el;}, zoomIn:()=>{}, zoomOut:()=>{}, zoomReset:()=>{}, closeInspector:()=>{} }; }
+    const g = this._g || (this._g = this.build());
+    const D = window.ROLES_DATA;
+
+    const legend = [
+      { t:'Secuencia del rol', mk:'width:22px;height:3px;border-radius:2px;background:#475569;display:inline-block' },
+      { t:'Entrega entre roles', mk:'width:22px;height:3px;border-radius:2px;background:#0F172B;display:inline-block' },
+      { t:'Proceso automático', mk:'width:22px;height:0;border-top:3px dashed #A78BFA;display:inline-block' },
+      { t:'Alterno / rechazo', mk:'width:22px;height:0;border-top:3px dashed #EF4444;display:inline-block' }
+    ];
+
+    const nById={}; D.nodes.forEach(n=>nById[n.id]=n);
+    const s = nById[this.state.selId];
+    let selected=null, selOpen=false;
+    if(s){ selOpen=true; const de=s.det||{};
+      const lane=D.lanes.find(l=>l.id===s.lane)||{}; const col=lane.color||'#334155';
+      const sec=[];
+      if(de.act&&de.act.length) sec.push({ label:'ACTIVIDADES QUE EJECUTA', isBullet:true, rows:de.act.map(x=>({t:x})), dot:col });
+      if(de.dec&&de.dec.length) sec.push({ label:'DECISIONES QUE TOMA', isDec:true, rows:de.dec.map(x=>({t:x})) });
+      if(de.scr&&de.scr.length) sec.push({ label:'PANTALLAS QUE UTILIZA', isChip:true, rows:de.scr.map(x=>({t:x})) });
+      if(de.est&&de.est.length) sec.push({ label:'ESTADOS QUE GENERA O MODIFICA', isState:true, rows:de.est.map(x=>({t:x})) });
+      if(de.inter&&de.inter.length) sec.push({ label:'INTERACCIÓN CON OTROS ROLES', isInter:true, rows:de.inter.map(x=>({t:x})) });
+      selected = {
+        roleName:lane.name||'', stage:D.stages[s.col]||'', title:s.title, obj:de.obj||'',
+        headStyle:`padding:16px 20px;border-bottom:1px solid #EEF2F6;border-top:4px solid ${col}`,
+        pillStyle:`font-size:10px;font-weight:700;color:#fff;background:${col};padding:3px 9px;border-radius:6px`,
+        sections:sec
+      };
+    }
+
+    return {
+      bands:g.bands, stageCols:g.stageCols, nodes:g.nodes, edges:g.edges, canvasW:g.canvasW, canvasH:g.canvasH,
+      legend, loading:false, selected, selOpen,
+      setVp:(el)=>{ this._vp=el; }, setWorld:(el)=>{ this._world=el; if(el&&this._vz) this._apply(); },
+      zoomIn:()=>this._zoomAt(1.2), zoomOut:()=>this._zoomAt(1/1.2), zoomReset:()=>{ this._vx=20; this._vy=14; this._vz=0.62; this._apply(); },
+      closeInspector:()=>this.closeInspector()
+    };
+  }
+}
+</script>
+</body>
+</html>
